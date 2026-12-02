@@ -15,8 +15,7 @@ import uuid
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.encoders import jsonable_encoder
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -26,7 +25,6 @@ from serving.schemas import (
     BatchPredictRequest,
     BatchPredictionResponse,
     CustomerRecord,
-    ErrorResponse,
     HealthResponse,
     ModelInfoResponse,
     PredictionResponse,
