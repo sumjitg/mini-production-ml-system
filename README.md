@@ -26,7 +26,7 @@ An end-to-end, leakage-free churn prediction system: data ingestion and stratifi
 | API throughput | **15.0 req/s** sequential; 10.4 req/s with 8 concurrent clients on a 4-core host |
 | Batch throughput | **2,515 rows/s** internal; 635 rows/s end-to-end including process start-up (5,000 rows) |
 | Drift check | Held-out test batch max PSI **0.011** (stable); simulated shift max PSI **3.83** (alert) |
-| Tests | **31 passed** |
+| Tests | **32 passed** |
 | Artifact | 2.54 MB joblib (`artifacts/model.joblib`) |
 
 All numbers are reproduced by the scripts in this repository and stored under `reports/`.
@@ -138,7 +138,7 @@ python -m src.train                  # tune, calibrate, evaluate, export artifac
 python -m pytest -q
 ```
 
-Expected: `31 passed`.
+Expected: `32 passed`.
 
 ### 4. Online scoring service
 

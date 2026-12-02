@@ -124,7 +124,7 @@ Customer churn is a cost-asymmetric retention problem. A missed churner is assum
 
 The final artifact is a \textbf{sigmoid-calibrated soft-voting ensemble} of logistic regression, random forest and histogram gradient boosting (weights \(3{:}1{:}1\)), trained on a stratified \(60/20/20\) split of the IBM Telco Customer Churn dataset. On the untouched test partition (1,409 customers, 374 churners) it achieves \metric{PR-AUC 0.652}, \metric{ROC-AUC 0.840}, \metric{recall 85.6\% at 48.8\% precision}, \metric{F1 0.621} and \metric{Brier 0.138} at the cost-optimal threshold \(0.200\). The top decile contains 72.3\% churners (2.73\(\times\) lift). The deployed policy costs \metric{\$39,177 per 1,000 customers}, versus \$106,175 for no action, \$73,456 for contacting everyone, and \$63,733 for a transparent contract/tenure rule.
 
-The engineering contribution is the complete lifecycle, not only the model: one serialised pipeline removes train/serve skew; Pydantic rejects malformed payloads with structured error codes; the service degrades to the prior probability with an explicit \code{degraded} flag if scoring fails; the batch CLI quarantines invalid rows and writes record IDs; and 31 tests cover schemas, inference, leakage, drift and artifacts. Empirically, the API serves \metric{p50 61.7\,ms} and \metric{p95 116.7\,ms} over 200 sequential requests, and the batch CLI scores \metric{2,515 rows/s} excluding process start-up. A PSI/KS monitor with a frozen training reference reports 0.011 maximum PSI on the held-out batch and correctly raises an alert (maximum PSI 3.83) on a simulated population shift.
+The engineering contribution is the complete lifecycle, not only the model: one serialised pipeline removes train/serve skew; Pydantic rejects malformed payloads with structured error codes; the service degrades to the prior probability with an explicit \code{degraded} flag if scoring fails; the batch CLI quarantines invalid rows and writes record IDs; and 32 tests cover schemas, inference, leakage, drift, batch quarantine and artifacts. Empirically, the API serves \metric{p50 61.7\,ms} and \metric{p95 116.7\,ms} over 200 sequential requests, and the batch CLI scores \metric{2,515 rows/s} excluding process start-up. A PSI/KS monitor with a frozen training reference reports 0.011 maximum PSI on the held-out batch and correctly raises an alert (maximum PSI 3.83) on a simulated population shift.
 
 \begin{table}[h]
 \centering\small
@@ -138,7 +138,7 @@ Probability quality & Brier score on test & 0.138\\
 Business value & Expected cost per 1,000 customers & \$39,177\\
 Online serving & Latency p50 / p95 / p99, 200 requests & 61.7 / 116.7 / 128.3 ms\\
 Batch serving & Throughput, 5,000 rows & 2,515 rows/s\\
-Reliability & Automated tests & 31 passed\\
+Reliability & Automated tests & 32 passed\\
 \bottomrule
 \end{tabularx}
 \caption{Summary of the final system. All values are reproducible from the linked repository.}
@@ -621,7 +621,7 @@ Drift check & \code{python -m src.monitoring --input ... --demo}\\
 Rebuild report & \code{python scripts/personalize.py --name ... --id ... --repo ...}\\
 \bottomrule
 \end{tabularx}
-\caption{Reproduction commands. The test suite reports 31 passed.}
+\caption{Reproduction commands. The test suite reports 32 passed.}
 \label{tab:repro}
 \end{table}
 

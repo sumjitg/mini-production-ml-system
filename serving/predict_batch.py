@@ -88,7 +88,10 @@ def clean_chunk(chunk: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
         values = cleaned[column].astype("string").str.strip()
         unknown = values.notna() & ~values.isin(levels)
         flags["unknown_category"] += int(unknown.sum())
-        cleaned[column] = values.mask(unknown, pd.NA)
+        # Use np.nan rather than pd.NA: sklearn's SimpleImputer on pandas 3.0
+        # string columns raises "boolean value of NA is ambiguous" for pd.NA.
+        object_values = values.astype(object).where(values.notna(), np.nan)
+        cleaned[column] = object_values.where(~unknown, np.nan)
 
     return cleaned, flags
 
