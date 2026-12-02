@@ -117,19 +117,27 @@ def main() -> int:
     )
     root_copy = ROOT / filename
     report_copy = REPORT_DIR / filename
+    parent_dir = ROOT.parent
+    parent_copy = parent_dir / filename if parent_dir != ROOT else None
 
     # Remove stale placeholder/previous builds so only one submission PDF remains.
-    for old in list(ROOT.glob("MLME_Assignment_*.pdf")) + list(
-        REPORT_DIR.glob("MLME_Assignment_*.pdf")
-    ):
-        if old.name != filename:
-            old.unlink(missing_ok=True)
+    stale_globs = [ROOT, REPORT_DIR]
+    if parent_copy is not None:
+        stale_globs.append(parent_dir)
+    for directory in stale_globs:
+        for old in directory.glob("MLME_Assignment_*.pdf"):
+            if old.name != filename:
+                old.unlink(missing_ok=True)
 
     shutil.copyfile(pdf, root_copy)
     shutil.copyfile(pdf, report_copy)
+    if parent_copy is not None:
+        shutil.copyfile(pdf, parent_copy)
     print(f"Built: {pdf}")
     print(f"Copied: {root_copy}")
     print(f"Copied: {report_copy}")
+    if parent_copy is not None:
+        print(f"Copied: {parent_copy}")
     return 0
 
 
