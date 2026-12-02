@@ -675,7 +675,11 @@ def main() -> int:
     profile = build_reference_profile(train[RAW_FEATURES], seed=args.seed)
     save_profile(profile, REFERENCE_PROFILE_PATH)
 
-    split_summary = json.loads(SPLIT_SUMMARY_FILE.read_text(encoding="utf-8"))
+    split_summary = (
+        json.loads(SPLIT_SUMMARY_FILE.read_text(encoding="utf-8"))
+        if SPLIT_SUMMARY_FILE.exists()
+        else {}
+    )
     metadata = {
         "model_name": "Calibrated soft-voting churn classifier",
         "model_version": MODEL_VERSION,

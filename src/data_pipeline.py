@@ -191,11 +191,21 @@ def prepare_data(
     ensure_directories()
     if not force and TRAIN_FILE.exists() and VALIDATION_FILE.exists() and TEST_FILE.exists():
         LOGGER.info("Reusing existing splits in %s", PROCESSED_DATA_DIR)
-        return (
-            pd.read_csv(TRAIN_FILE),
-            pd.read_csv(VALIDATION_FILE),
-            pd.read_csv(TEST_FILE),
-        )
+        train = pd.read_csv(TRAIN_FILE)
+        validation = pd.read_csv(VALIDATION_FILE)
+        test = pd.read_csv(TEST_FILE)
+        if not SPLIT_SUMMARY_FILE.exists():
+            summary = _split_summary(
+                train,
+                validation,
+                test,
+                dataset_hash=dataset_digest(),
+                seed=seed,
+            )
+            SPLIT_SUMMARY_FILE.write_text(
+                json.dumps(summary, indent=2), encoding="utf-8"
+            )
+        return train, validation, test
 
     df = load_raw_data(path)
     train, validation, test = split_data(df, seed=seed)
