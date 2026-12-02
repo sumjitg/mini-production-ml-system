@@ -1,0 +1,26 @@
+{
+  "input": "data\\processed\\test.csv",
+  "output": "reports\\batch_predictions.csv",
+  "model_version": "1.0.0",
+  "threshold": 0.215,
+  "rows": 1409,
+  "elapsed_seconds": 1.3616,
+  "rows_per_second": 1034.82,
+  "degraded_rows": 0,
+  "class_counts": {
+    "0": 768,
+    "1": 641
+  },
+  "risk_counts": {
+    "low": 597,
+    "medium": 171,
+    "high": 641
+  },
+  "warnings": {
+    "invalid_numeric": 0,
+    "out_of_range_numeric": 0,
+    "unknown_category": 0,
+    "missing_total_charges": 3
+  },
+  "completed_at_utc": "2026-12-02T19:53:09.261913+00:00"
+}

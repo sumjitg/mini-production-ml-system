@@ -1,0 +1,26 @@
+{
+  "dataset_sha256": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+  "seed": 42,
+  "strategy": "stratified 60/20/20 holdout on the churn label",
+  "target": "Churn",
+  "split": {
+    "train": {
+      "rows": 4225,
+      "positive": 1121,
+      "negative": 3104,
+      "churn_rate": 0.265325
+    },
+    "validation": {
+      "rows": 1409,
+      "positive": 374,
+      "negative": 1035,
+      "churn_rate": 0.265436
+    },
+    "test": {
+      "rows": 1409,
+      "positive": 374,
+      "negative": 1035,
+      "churn_rate": 0.265436
+    }
+  }
+}

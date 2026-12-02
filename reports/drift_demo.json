@@ -1,0 +1,247 @@
+{
+  "n_rows": 1409,
+  "overall_status": "alert",
+  "recommended_action": "Retrain after confirming labels; at least one feature has PSI >= 0.25.",
+  "max_psi": 3.8332892818636415,
+  "mean_psi": 0.305640477658996,
+  "significant_features": [
+    "tenure",
+    "MonthlyCharges",
+    "InternetService"
+  ],
+  "moderate_features": [],
+  "features": {
+    "SeniorCitizen": {
+      "psi": 0.0,
+      "status": "stable",
+      "ks_statistic": 0.0031238466997870473,
+      "ks_pvalue": 1.0,
+      "current_mean": 0.16962384669978708,
+      "reference_mean": 0.16142011834319528,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0
+    },
+    "tenure": {
+      "psi": 3.8332892818636415,
+      "status": "significant",
+      "ks_statistic": 0.3799833215046132,
+      "ks_pvalue": 6.819775406032308e-107,
+      "current_mean": 17.88514120095433,
+      "reference_mean": 32.44284023668639,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0
+    },
+    "MonthlyCharges": {
+      "psi": 1.3306618798835517,
+      "status": "significant",
+      "ks_statistic": 0.18541980127750168,
+      "ks_pvalue": 2.564518853634617e-25,
+      "current_mean": 76.17243364088006,
+      "reference_mean": 64.89450887573965,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0
+    },
+    "TotalCharges": {
+      "psi": 0.01096967544747791,
+      "status": "stable",
+      "ks_statistic": 0.03261166429587481,
+      "ks_pvalue": 0.33436533954566505,
+      "current_mean": 2269.26386913229,
+      "reference_mean": 2299.2988975817925,
+      "current_missing_rate": 0.0021291696238466998,
+      "reference_missing_rate": 0.0016568047337278107
+    },
+    "gender": {
+      "psi": 0.0003764509510473523,
+      "status": "stable",
+      "chi2": 0.5304137268818091,
+      "chi2_pvalue": 0.46643297205409817,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "Female": 714,
+        "Male": 695
+      }
+    },
+    "Partner": {
+      "psi": 0.00021583811858746178,
+      "status": "stable",
+      "chi2": 0.3042580597632741,
+      "chi2_pvalue": 0.5812252318932096,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 720,
+        "Yes": 689
+      }
+    },
+    "Dependents": {
+      "psi": 0.00045421834483752794,
+      "status": "stable",
+      "chi2": 0.6459216581006537,
+      "chi2_pvalue": 0.42157457818245125,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 975,
+        "Yes": 434
+      }
+    },
+    "PhoneService": {
+      "psi": 5.408620037462011e-05,
+      "status": "stable",
+      "chi2": 0.0754494926470537,
+      "chi2_pvalue": 0.7835615522202453,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "Yes": 1274,
+        "No": 135
+      }
+    },
+    "MultipleLines": {
+      "psi": 7.815728207599332e-05,
+      "status": "stable",
+      "chi2": 0.10949922710252002,
+      "chi2_pvalue": 0.946722164680115,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 674,
+        "Yes": 600,
+        "No phone service": 135
+      }
+    },
+    "InternetService": {
+      "psi": 0.5431698886625118,
+      "status": "significant",
+      "chi2": 0.3901684635424374,
+      "chi2_pvalue": 0.8227653521542706,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "Fiber optic": 604,
+        "DSL": 472,
+        "No": 292,
+        "Satellite": 41
+      }
+    },
+    "OnlineSecurity": {
+      "psi": 0.0002560437491673436,
+      "status": "stable",
+      "chi2": 0.35996476195690713,
+      "chi2_pvalue": 0.8352849281847712,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 702,
+        "Yes": 404,
+        "No internet service": 303
+      }
+    },
+    "OnlineBackup": {
+      "psi": 0.0004898182875378921,
+      "status": "stable",
+      "chi2": 0.6919022893104398,
+      "chi2_pvalue": 0.7075470537173705,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 623,
+        "Yes": 483,
+        "No internet service": 303
+      }
+    },
+    "DeviceProtection": {
+      "psi": 0.002836026887440982,
+      "status": "stable",
+      "chi2": 4.003273648880309,
+      "chi2_pvalue": 0.13511394433327656,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 643,
+        "Yes": 463,
+        "No internet service": 303
+      }
+    },
+    "TechSupport": {
+      "psi": 0.0011660058167296153,
+      "status": "stable",
+      "chi2": 1.6417464031965678,
+      "chi2_pvalue": 0.44004723674287816,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 704,
+        "Yes": 402,
+        "No internet service": 303
+      }
+    },
+    "StreamingTV": {
+      "psi": 0.007782061823894641,
+      "status": "stable",
+      "chi2": 11.049496201091749,
+      "chi2_pvalue": 0.0039868728567450055,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 599,
+        "Yes": 507,
+        "No internet service": 303
+      }
+    },
+    "StreamingMovies": {
+      "psi": 0.00045175238014163397,
+      "status": "stable",
+      "chi2": 0.6388373338434054,
+      "chi2_pvalue": 0.7265712942528568,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "No": 563,
+        "Yes": 543,
+        "No internet service": 303
+      }
+    },
+    "Contract": {
+      "psi": 0.072935347204441,
+      "status": "stable",
+      "chi2": 97.71941229906462,
+      "chi2_pvalue": 6.032526409254827e-22,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "Month-to-month": 953,
+        "Two year": 248,
+        "One year": 208
+      }
+    },
+    "PaperlessBilling": {
+      "psi": 0.00029683847483616036,
+      "status": "stable",
+      "chi2": 0.41696382503276286,
+      "chi2_pvalue": 0.518455937604696,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "Yes": 836,
+        "No": 573
+      }
+    },
+    "PaymentMethod": {
+      "psi": 0.0016857041426282455,
+      "status": "stable",
+      "chi2": 2.375086948911399,
+      "chi2_pvalue": 0.4982890271030833,
+      "current_missing_rate": 0.0,
+      "reference_missing_rate": 0.0,
+      "top_current_levels": {
+        "Electronic check": 494,
+        "Credit card (automatic)": 307,
+        "Mailed check": 305,
+        "Bank transfer (automatic)": 303
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "rows": 5000,
+  "batch_size": 512,
+  "end_to_end_seconds": 7.8774,
+  "end_to_end_rows_per_second": 634.73,
+  "cli_internal_seconds": 1.9877,
+  "cli_internal_rows_per_second": 2515.46,
+  "degraded_rows": 0,
+  "warnings": {
+    "invalid_numeric": 0,
+    "out_of_range_numeric": 0,
+    "unknown_category": 0,
+    "missing_total_charges": 9
+  }
+}

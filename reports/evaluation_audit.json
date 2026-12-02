@@ -1,0 +1,63 @@
+{
+  "model": "D:\\Sem_3\\ml_model_eng\\mini-production-ml-system\\artifacts\\model.joblib",
+  "model_sha256": "5a9970780e37fb282598e33ea2bb5d5b8e9e7a59dd4321587099a44f9b258797",
+  "threshold": 0.2,
+  "rows": 1409,
+  "metrics": {
+    "threshold": 0.2,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.46557842441447833,
+    "accuracy": 0.723207948899929,
+    "precision": 0.4878048780487805,
+    "recall": 0.8556149732620321,
+    "f1": 0.6213592233009708,
+    "f1_macro": 0.7016192089659217,
+    "roc_auc": 0.8404402077036347,
+    "pr_auc": 0.6518839556488701,
+    "brier": 0.13828616192963364,
+    "log_loss": 0.4239643413488858,
+    "expected_cost": 55200.0,
+    "cost_per_1000": 39176.72107877927,
+    "tn": 699,
+    "fp": 336,
+    "fn": 54,
+    "tp": 320
+  },
+  "top_decile_lift": {
+    "fraction": 0.1,
+    "n_top": 141,
+    "top_rate": 0.723404255319149,
+    "overall_rate": 0.2654364797728886,
+    "lift": 2.725338491295938
+  },
+  "reported_test_metrics": {
+    "threshold": 0.2,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.46557842441447833,
+    "accuracy": 0.723207948899929,
+    "precision": 0.4878048780487805,
+    "recall": 0.8556149732620321,
+    "f1": 0.6213592233009708,
+    "f1_macro": 0.7016192089659217,
+    "roc_auc": 0.8404402077036347,
+    "pr_auc": 0.6518839556488701,
+    "brier": 0.13828616192963364,
+    "log_loss": 0.4239643413488858,
+    "expected_cost": 55200.0,
+    "cost_per_1000": 39176.72107877927,
+    "tn": 699,
+    "fp": 336,
+    "fn": 54,
+    "tp": 320
+  },
+  "deltas_vs_reported": {
+    "pr_auc": 0.0,
+    "roc_auc": 0.0,
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "brier": 0.0
+  }
+}

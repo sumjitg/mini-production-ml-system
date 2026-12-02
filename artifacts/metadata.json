@@ -1,0 +1,521 @@
+{
+  "model_name": "Calibrated soft-voting churn classifier",
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-02T19:56:15.561158+00:00",
+  "dataset": {
+    "name": "IBM Telco Customer Churn",
+    "url": "https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+    "sha256": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+    "rows": 7043
+  },
+  "split": {
+    "dataset_sha256": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+    "seed": 42,
+    "strategy": "stratified 60/20/20 holdout on the churn label",
+    "target": "Churn",
+    "split": {
+      "train": {
+        "rows": 4225,
+        "positive": 1121,
+        "negative": 3104,
+        "churn_rate": 0.265325
+      },
+      "validation": {
+        "rows": 1409,
+        "positive": 374,
+        "negative": 1035,
+        "churn_rate": 0.265436
+      },
+      "test": {
+        "rows": 1409,
+        "positive": 374,
+        "negative": 1035,
+        "churn_rate": 0.265436
+      }
+    }
+  },
+  "target": "Churn",
+  "id_column": "customerID",
+  "features": {
+    "raw": [
+      "gender",
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod",
+      "SeniorCitizen",
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "engineered": [
+      "AvgMonthlyCharges",
+      "ChargeDelta",
+      "TenureToCharge",
+      "IsNewCustomer",
+      "NumServices"
+    ],
+    "model": [
+      "gender",
+      "Partner",
+      "Dependents",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod",
+      "SeniorCitizen",
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges",
+      "AvgMonthlyCharges",
+      "ChargeDelta",
+      "TenureToCharge",
+      "IsNewCustomer",
+      "NumServices"
+    ]
+  },
+  "class_prior": 0.26532544378698225,
+  "selected_candidate": "Soft-voting ensemble",
+  "selected_candidate_validation": {
+    "threshold": 0.5,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.4038325053229241,
+    "accuracy": 0.7622427253371186,
+    "precision": 0.5342706502636204,
+    "recall": 0.8128342245989305,
+    "f1": 0.6447507953340403,
+    "f1_macro": 0.7330420643336868,
+    "roc_auc": 0.8623963419359838,
+    "pr_auc": 0.686280504870395,
+    "brier": 0.1562334698885507,
+    "log_loss": 0.4676258960160102,
+    "expected_cost": 54500.0,
+    "cost_per_1000": 38679.91483321504,
+    "tn": 770,
+    "fp": 265,
+    "fn": 70,
+    "tp": 304,
+    "model": "Soft-voting ensemble",
+    "fit_seconds": 2.433
+  },
+  "calibration": {
+    "method": "sigmoid (5-fold cross-validated, single stored model)",
+    "cross_validation_folds": 5,
+    "ensemble": false,
+    "validation_brier": 0.1291944505483606,
+    "validation_pr_auc": 0.686280504870395
+  },
+  "ensemble": {
+    "weights": [
+      3,
+      1,
+      1
+    ],
+    "members": [
+      "logistic_regression",
+      "random_forest",
+      "hist_gradient_boosting"
+    ]
+  },
+  "decision_threshold": 0.2,
+  "threshold_selection": {
+    "cost_optimal": {
+      "threshold": 0.2,
+      "precision": 0.4932935916542474,
+      "recall": 0.8850267379679144,
+      "f1": 0.6334928229665072,
+      "alert_rate": 0.47622427253371186,
+      "expected_cost": 51200.0,
+      "cost_per_1000": 36337.82824698368,
+      "tn": 695,
+      "fp": 340,
+      "fn": 43,
+      "tp": 331
+    },
+    "f1_optimal": {
+      "threshold": 0.365,
+      "precision": 0.594017094017094,
+      "recall": 0.7433155080213903,
+      "f1": 0.6603325415676959,
+      "alert_rate": 0.3321504613200852,
+      "expected_cost": 57400.0,
+      "cost_per_1000": 40738.11213626686,
+      "tn": 845,
+      "fp": 190,
+      "fn": 96,
+      "tp": 278
+    },
+    "capacity_20pct": {
+      "threshold": 0.5432835898683442,
+      "metrics": {
+        "threshold": 0.5432835898683442,
+        "n": 1409,
+        "positive_rate": 0.2654364797728886,
+        "alert_rate": 0.20014194464158977,
+        "accuracy": 0.815471965933286,
+        "precision": 0.7021276595744681,
+        "recall": 0.5294117647058824,
+        "f1": 0.6036585365853658,
+        "f1_macro": 0.7416997585794545,
+        "roc_auc": 0.8623963419359838,
+        "pr_auc": 0.686280504870395,
+        "brier": 0.1291944505483606,
+        "log_loss": 0.4007328878817437,
+        "expected_cost": 78800.0,
+        "cost_per_1000": 55926.18878637331,
+        "tn": 951,
+        "fp": 84,
+        "fn": 176,
+        "tp": 198
+      }
+    },
+    "recall_at_precision_0_80": {
+      "target_precision": 0.8,
+      "recall": 0.2887700534759358,
+      "threshold": 0.6721621937290219
+    }
+  },
+  "cost_matrix": {
+    "false_negative": 400.0,
+    "false_positive": 100.0,
+    "ratio": 4.0
+  },
+  "risk_bands": {
+    "low": "p < 0.1000",
+    "medium": "0.1000 <= p < 0.2000",
+    "high": "p >= 0.2000",
+    "low_multiplier": 0.5
+  },
+  "validation_metrics": {
+    "threshold": 0.2,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.47622427253371186,
+    "accuracy": 0.7281760113555713,
+    "precision": 0.4932935916542474,
+    "recall": 0.8850267379679144,
+    "f1": 0.6334928229665072,
+    "f1_macro": 0.7087373872305746,
+    "roc_auc": 0.8623963419359838,
+    "pr_auc": 0.686280504870395,
+    "brier": 0.1291944505483606,
+    "log_loss": 0.4007328878817437,
+    "expected_cost": 51200.0,
+    "cost_per_1000": 36337.82824698368,
+    "tn": 695,
+    "fp": 340,
+    "fn": 43,
+    "tp": 331
+  },
+  "validation_metrics_at_0_50": {
+    "threshold": 0.5,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.23491838183108588,
+    "accuracy": 0.8161816891412349,
+    "precision": 0.6737160120845922,
+    "recall": 0.5962566844919787,
+    "f1": 0.6326241134751773,
+    "f1_macro": 0.7550247874522125,
+    "roc_auc": 0.8623963419359838,
+    "pr_auc": 0.686280504870395,
+    "brier": 0.1291944505483606,
+    "log_loss": 0.4007328878817437,
+    "expected_cost": 71200.0,
+    "cost_per_1000": 50532.29240596168,
+    "tn": 927,
+    "fp": 108,
+    "fn": 151,
+    "tp": 223
+  },
+  "test_metrics": {
+    "threshold": 0.2,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.46557842441447833,
+    "accuracy": 0.723207948899929,
+    "precision": 0.4878048780487805,
+    "recall": 0.8556149732620321,
+    "f1": 0.6213592233009708,
+    "f1_macro": 0.7016192089659217,
+    "roc_auc": 0.8404402077036347,
+    "pr_auc": 0.6518839556488701,
+    "brier": 0.13828616192963364,
+    "log_loss": 0.4239643413488858,
+    "expected_cost": 55200.0,
+    "cost_per_1000": 39176.72107877927,
+    "tn": 699,
+    "fp": 336,
+    "fn": 54,
+    "tp": 320
+  },
+  "test_metrics_at_0_50": {
+    "threshold": 0.5,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.22853087295954577,
+    "accuracy": 0.794180269694819,
+    "precision": 0.6304347826086957,
+    "recall": 0.5427807486631016,
+    "f1": 0.5833333333333334,
+    "f1_macro": 0.723334904178448,
+    "roc_auc": 0.8404402077036347,
+    "pr_auc": 0.6518839556488701,
+    "brier": 0.13828616192963364,
+    "log_loss": 0.4239643413488858,
+    "expected_cost": 80300.0,
+    "cost_per_1000": 56990.77359829666,
+    "tn": 916,
+    "fp": 119,
+    "fn": 171,
+    "tp": 203
+  },
+  "test_metrics_at_capacity_20pct": {
+    "threshold": 0.5432835898683442,
+    "n": 1409,
+    "positive_rate": 0.2654364797728886,
+    "alert_rate": 0.20014194464158977,
+    "accuracy": 0.7885024840312278,
+    "precision": 0.6347517730496454,
+    "recall": 0.4786096256684492,
+    "f1": 0.5457317073170732,
+    "f1_macro": 0.7039481848333747,
+    "roc_auc": 0.8404402077036347,
+    "pr_auc": 0.6518839556488701,
+    "brier": 0.13828616192963364,
+    "log_loss": 0.4239643413488858,
+    "expected_cost": 88300.0,
+    "cost_per_1000": 62668.559261887865,
+    "tn": 932,
+    "fp": 103,
+    "fn": 195,
+    "tp": 179
+  },
+  "top_decile_lift": {
+    "fraction": 0.1,
+    "n_top": 141,
+    "top_rate": 0.723404255319149,
+    "overall_rate": 0.2654364797728886,
+    "lift": 2.725338491295938
+  },
+  "business_comparison": [
+    {
+      "policy": "No retention action",
+      "tp": 0,
+      "fp": 0,
+      "fn": 374,
+      "tn": 1035,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "expected_cost": 149600.0,
+      "cost_per_1000": 106174.59190915542
+    },
+    {
+      "policy": "Contact every customer",
+      "tp": 374,
+      "fp": 1035,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.2654364797728886,
+      "recall": 1.0,
+      "f1": 0.4195176668536175,
+      "expected_cost": 103500.0,
+      "cost_per_1000": 73456.35202271114
+    },
+    {
+      "policy": "Heuristic rule (month-to-month, tenure<=12)",
+      "tp": 197,
+      "fp": 190,
+      "fn": 177,
+      "tn": 845,
+      "precision": 0.5090439276485789,
+      "recall": 0.5267379679144385,
+      "f1": 0.5177398160315374,
+      "expected_cost": 89800.0,
+      "cost_per_1000": 63733.144073811214
+    },
+    {
+      "policy": "Deployed ensemble @ 0.200",
+      "tp": 320,
+      "fp": 336,
+      "fn": 54,
+      "tn": 699,
+      "precision": 0.4878048780487805,
+      "recall": 0.8556149732620321,
+      "f1": 0.6213592233009708,
+      "expected_cost": 55200.0,
+      "cost_per_1000": 39176.72107877927
+    }
+  ],
+  "cost_ratio_sensitivity": [
+    {
+      "cost_ratio_fn_to_fp": 2.0,
+      "threshold": 0.37,
+      "recall": 0.7406417112299465,
+      "precision": 0.5956989247311828,
+      "f1": 0.6603098927294399,
+      "alert_rate": 0.33002129169623845
+    },
+    {
+      "cost_ratio_fn_to_fp": 3.0,
+      "threshold": 0.215,
+      "recall": 0.8716577540106952,
+      "precision": 0.50231124807396,
+      "f1": 0.6373411534701857,
+      "alert_rate": 0.46061036195883603
+    },
+    {
+      "cost_ratio_fn_to_fp": 4.0,
+      "threshold": 0.2,
+      "recall": 0.8850267379679144,
+      "precision": 0.4932935916542474,
+      "f1": 0.6334928229665072,
+      "alert_rate": 0.47622427253371186
+    },
+    {
+      "cost_ratio_fn_to_fp": 5.0,
+      "threshold": 0.2,
+      "recall": 0.8850267379679144,
+      "precision": 0.4932935916542474,
+      "f1": 0.6334928229665072,
+      "alert_rate": 0.47622427253371186
+    },
+    {
+      "cost_ratio_fn_to_fp": 10.0,
+      "threshold": 0.085,
+      "recall": 0.9652406417112299,
+      "precision": 0.40245261984392416,
+      "f1": 0.5680566483084186,
+      "alert_rate": 0.6366217175301633
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "tenure",
+      "importance_mean": 0.2818699462433004,
+      "importance_std": 0.01607410292036056
+    },
+    {
+      "feature": "Contract",
+      "importance_mean": 0.09029856678694861,
+      "importance_std": 0.013543341711153404
+    },
+    {
+      "feature": "InternetService",
+      "importance_mean": 0.08080420711304617,
+      "importance_std": 0.01524714614190016
+    },
+    {
+      "feature": "MonthlyCharges",
+      "importance_mean": 0.045303699275075535,
+      "importance_std": 0.0067304583940787305
+    },
+    {
+      "feature": "TotalCharges",
+      "importance_mean": 0.027107955222051606,
+      "importance_std": 0.0075231034446205354
+    },
+    {
+      "feature": "PaperlessBilling",
+      "importance_mean": 0.019357781498514394,
+      "importance_std": 0.001486693623560748
+    },
+    {
+      "feature": "TechSupport",
+      "importance_mean": 0.01334943451526056,
+      "importance_std": 0.004496422219276246
+    },
+    {
+      "feature": "PaymentMethod",
+      "importance_mean": 0.013300298499650531,
+      "importance_std": 0.004057969542117525
+    },
+    {
+      "feature": "StreamingMovies",
+      "importance_mean": 0.010665478133985041,
+      "importance_std": 0.0033239358807975613
+    },
+    {
+      "feature": "OnlineSecurity",
+      "importance_mean": 0.009746797375351224,
+      "importance_std": 0.008119394079251878
+    },
+    {
+      "feature": "MultipleLines",
+      "importance_mean": 0.005404731470475354,
+      "importance_std": 0.007515943750651502
+    },
+    {
+      "feature": "StreamingTV",
+      "importance_mean": 0.003640316348420236,
+      "importance_std": 0.0043671489875444424
+    },
+    {
+      "feature": "Dependents",
+      "importance_mean": 0.0020539733554441274,
+      "importance_std": 0.0029011718941418783
+    },
+    {
+      "feature": "OnlineBackup",
+      "importance_mean": 0.001509779362143826,
+      "importance_std": 0.005002466704805875
+    },
+    {
+      "feature": "SeniorCitizen",
+      "importance_mean": 0.0013857049759775863,
+      "importance_std": 0.0009153831273409402
+    },
+    {
+      "feature": "Partner",
+      "importance_mean": 0.0010384100980633582,
+      "importance_std": 0.0002502565087639909
+    },
+    {
+      "feature": "PhoneService",
+      "importance_mean": -9.387342431792512e-05,
+      "importance_std": 0.001739051719053056
+    },
+    {
+      "feature": "gender",
+      "importance_mean": -0.0006453058500542008,
+      "importance_std": 0.0005479156409668114
+    },
+    {
+      "feature": "DeviceProtection",
+      "importance_mean": -0.0009440866556551075,
+      "importance_std": 0.0032615253853194547
+    }
+  ],
+  "library_versions": {
+    "python": "3.14.6",
+    "scikit_learn": "1.9.0",
+    "pandas": "3.0.3",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.11.1",
+    "pydantic": "2.13.4"
+  },
+  "git_commit": null,
+  "artifact_format": "joblib, compress=3"
+}

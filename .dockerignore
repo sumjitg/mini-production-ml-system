@@ -1,0 +1,14 @@
+.git
+.gitignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+data/processed/
+reports/
+report/
+logs/
+*.log
+.DS_Store
+Thumbs.db

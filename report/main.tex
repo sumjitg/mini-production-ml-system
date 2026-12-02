@@ -1,0 +1,644 @@
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Packages
+% ---------------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.82in,top=0.72in,bottom=0.78in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,multirow,colortbl,xcolor}
+\usepackage{graphicx}
+\graphicspath{{../reports/figures/}{figures/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------------------
+% Colours and metadata
+% ---------------------------------------------------------------------------
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{teal}{HTML}{2A9D8F}
+\definecolor{amber}{HTML}{E9C46A}
+\definecolor{coral}{HTML}{E76F51}
+\definecolor{light}{HTML}{EEF2F7}
+\definecolor{graytext}{HTML}{5B6573}
+
+\input{generated/metadata.tex}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=teal,
+  citecolor=teal,
+  pdftitle={Design and Build a Mini Production ML System: Customer Churn},
+  pdfauthor={\StudentName},
+  pdfsubject={ML Model Engineering, Graded Assignment 1}
+}
+
+% ---------------------------------------------------------------------------
+% Layout
+% ---------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textcolor{graytext}{\CourseName\ \textbar\ \AssignmentName}}
+\fancyhead[R]{\footnotesize\textcolor{graytext}{Mini Production ML System}}
+\fancyfoot[C]{\footnotesize\textcolor{graytext}{\thepage}}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{navy!85!black}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt plus 2pt minus 1pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{2pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.2pt}
+\setlength{\intextsep}{5pt}
+\setlength{\textfloatsep}{8pt}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist[itemize]{leftmargin=1.15em,itemsep=1pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=1pt,topsep=2pt}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\metric}[1]{\textbf{#1}}
+
+\begin{document}
+
+% ===========================================================================
+% TITLE PAGE
+% ===========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.15cm}
+
+{\small\textcolor{graytext}{BIRLA INSTITUTE OF TECHNOLOGY AND SCIENCE, PILANI}}\\[2pt]
+{\small\textcolor{graytext}{Work Integrated Learning Programmes}}\\[0.35cm]
+{\small\textcolor{graytext}{\ProgrammeName}}\\[1.05cm]
+
+{\color{navy}\rule{\textwidth}{1.1pt}}\\[0.45cm]
+{\LARGE\bfseries Design \& Build a Mini Production ML System}\\[0.30cm]
+{\Large End-to-End System Engineering: From Formulation and Preprocessing\\
+to Serving, Profiling and Drift Monitoring}\\[0.25cm]
+{\large\itshape Option A --- Customer Churn Prediction (Imbalanced Classification)}\\[0.35cm]
+{\color{navy}\rule{\textwidth}{0.55pt}}\\[1.0cm]
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Student} & \StudentName\\
+\textbf{Student ID} & \StudentID\\
+\textbf{Course} & \CourseName\\
+\textbf{Assignment} & \AssignmentName\\
+\textbf{Submission date} & \SubmissionDate\\
+\bottomrule
+\end{tabular}
+
+\vspace{1.0cm}
+
+\begin{tcolorbox}[colback=light,colframe=navy,arc=2pt,boxrule=0.7pt,width=0.92\textwidth]
+\centering
+{\small\textbf{Public code repository (mandatory proof)}}\\[3pt]
+\href{\RepoURL}{\RepoDisplay}
+\end{tcolorbox}
+
+\vfill
+{\footnotesize\textcolor{graytext}{Single consolidated PDF report. All source code, pinned dependencies,\\
+run commands, artifacts, tests and benchmark scripts are in the linked repository.}}
+\end{titlepage}
+
+% ===========================================================================
+% EXECUTIVE SUMMARY
+% ===========================================================================
+\section*{Executive Summary}
+\addcontentsline{toc}{section}{Executive Summary}
+
+Customer churn is a cost-asymmetric retention problem. A missed churner is assumed to cost \$400 in lost contribution margin, while a wasted retention offer costs \$100. This project predicts the probability that a subscriber cancels before the next billing cycle, converts that probability into a cost-optimal contact decision, and exposes the result through a validated REST API and a chunked batch CLI.
+
+The final artifact is a \textbf{sigmoid-calibrated soft-voting ensemble} of logistic regression, random forest and histogram gradient boosting (weights \(3{:}1{:}1\)), trained on a stratified \(60/20/20\) split of the IBM Telco Customer Churn dataset. On the untouched test partition (1,409 customers, 374 churners) it achieves \metric{PR-AUC 0.652}, \metric{ROC-AUC 0.840}, \metric{recall 85.6\% at 48.8\% precision}, \metric{F1 0.621} and \metric{Brier 0.138} at the cost-optimal threshold \(0.200\). The top decile contains 72.3\% churners (2.73\(\times\) lift). The deployed policy costs \metric{\$39,177 per 1,000 customers}, versus \$106,175 for no action, \$73,456 for contacting everyone, and \$63,733 for a transparent contract/tenure rule.
+
+The engineering contribution is the complete lifecycle, not only the model: one serialised pipeline removes train/serve skew; Pydantic rejects malformed payloads with structured error codes; the service degrades to the prior probability with an explicit \code{degraded} flag if scoring fails; the batch CLI quarantines invalid rows and writes record IDs; and 31 tests cover schemas, inference, leakage, drift and artifacts. Empirically, the API serves \metric{p50 61.7\,ms} and \metric{p95 116.7\,ms} over 200 sequential requests, and the batch CLI scores \metric{2,515 rows/s} excluding process start-up. A PSI/KS monitor with a frozen training reference reports 0.011 maximum PSI on the held-out batch and correctly raises an alert (maximum PSI 3.83) on a simulated population shift.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lXr@{}}
+\toprule
+\textbf{Area} & \textbf{Evidence} & \textbf{Value}\\
+\midrule
+Discrimination & PR-AUC / ROC-AUC on test & 0.652 / 0.840\\
+Operating point & Recall / precision / F1 at \(\tau=0.200\) & 85.6\% / 48.8\% / 0.621\\
+Probability quality & Brier score on test & 0.138\\
+Business value & Expected cost per 1,000 customers & \$39,177\\
+Online serving & Latency p50 / p95 / p99, 200 requests & 61.7 / 116.7 / 128.3 ms\\
+Batch serving & Throughput, 5,000 rows & 2,515 rows/s\\
+Reliability & Automated tests & 31 passed\\
+\bottomrule
+\end{tabularx}
+\caption{Summary of the final system. All values are reproducible from the linked repository.}
+\label{tab:summary}
+\end{table}
+
+% ===========================================================================
+% 1. PROBLEM FORMULATION
+% ===========================================================================
+\section{Problem Formulation, Data and Serving Paradigm}
+
+\subsection{Business objective and decision}
+The retention team can contact only a fraction of the subscriber base before renewal. Two errors have different costs: a \emph{false negative} (a churner who is not contacted) loses an estimated \$400 of contribution margin, while a \emph{false positive} (a loyal customer who receives an unnecessary offer) costs an estimated \$100. The target is
+\[
+p(\mathbf{x}) = \Pr\bigl(\text{Churn}=\text{Yes}\mid \mathbf{x}\bigr),
+\qquad
+\text{contact} \iff p(\mathbf{x}) \ge \tau,
+\]
+where \(\mathbf{x}\) is the current billing snapshot and \(\tau\) is selected on validation to minimise \(400\cdot FN + 100\cdot FP\). The output contract returns the probability, the binary decision, a low/medium/high risk band, the deployed threshold and the model version. Both an event-driven online path (called by the account service before renewal) and a nightly batch path (scoring the retention list) use the same artifact.
+
+\subsection{Dataset and target}
+The public IBM Telco Customer Churn sample contains 7,043 customers and 21 columns: 19 predictors, a synthetic \code{customerID}, and the binary target \code{Churn}. The positive rate is 26.54\%; 11 rows have a blank \code{TotalCharges}, which is converted to missing and median-imputed inside the pipeline. Table~\ref{tab:data} summarises the data and the partitions.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Partition} & \textbf{Rows} & \textbf{Churners} & \textbf{Churn rate} & \textbf{Role}\\
+\midrule
+Train & 4,225 & 1,121 & 26.53\% & Fit preprocessing, models and calibrator\\
+Validation & 1,409 & 374 & 26.54\% & Select model, ensemble weights and threshold\\
+Test & 1,409 & 374 & 26.54\% & One-time final estimate\\
+\midrule
+Total & 7,043 & 1,869 & 26.54\% & ---\\
+\bottomrule
+\end{tabular}
+\caption{Stratified \(60/20/20\) split (seed 42). The churn prevalence is preserved to within 0.02 percentage points.}
+\label{tab:data}
+\end{table}
+
+The dataset is a cross-sectional billing snapshot: it has no timestamp, so a temporal cutoff would be artificial. The scientifically appropriate strategy is therefore \textbf{stratified holdout}, as permitted by the assignment for cross-sectional imbalanced data. With a timestamped subscription dataset, the same code would use a time-cutoff split (train on months 1--18, validate on 19--21, test on 22--24) and only past-window aggregates; this is localised to \code{src/data\_pipeline.py}.
+
+\subsection{Input feature space}
+The 19 raw features cover demographics (gender, senior citizen, partner, dependents), account tenure, subscribed services (phone, multiple lines, internet, security, backup, device protection, support, streaming), contract and billing (contract term, paperless billing, payment method), and charges (monthly and total). Five row-local features are added by a serialisable transformer:
+\[
+\begin{aligned}
+\text{AvgMonthlyCharges} &= \frac{\text{TotalCharges}}{\max(\text{tenure},1)},\\
+\text{ChargeDelta} &= \text{MonthlyCharges} - \text{AvgMonthlyCharges},\\
+\text{TenureToCharge} &= \frac{\text{tenure}}{\max(\text{MonthlyCharges},1)},\\
+\text{IsNewCustomer} &= \mathbf{1}[\text{tenure}\le 6],\\
+\text{NumServices} &= \sum_{s\in\text{add-ons}} \mathbf{1}[\text{service}_s=\text{Yes}].
+\end{aligned}
+\]
+All five use only the current row; none aggregates over other customers or future observations.
+
+% ===========================================================================
+% 2. LEAKAGE-FREE SPLITTING
+% ===========================================================================
+\section{Leakage-Free Splitting and Preprocessing}
+
+\subsection{Partitioning and leakage audit}
+The split is created before any preprocessing is fitted. Customer IDs are disjoint, the positive rate is stable, and the test partition is scored exactly once. Table~\ref{tab:leakage} records the deliberate controls and the automated evidence.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}Xp{0.27\textwidth}@{}}
+\toprule
+\textbf{Leakage vector} & \textbf{Control} & \textbf{Evidence}\\
+\midrule
+Target leakage & \code{customerID} and \code{Churn} are excluded from the model matrix; no target encoding. & Test: target/ID exclusion\\
+Preprocessing leakage & Imputer, scaler and one-hot encoder are fitted only on train and serialised inside the pipeline. & Test: train-only imputer statistics\\
+Split leakage & Stratified holdout before fitting; disjoint customer IDs. & Test: disjoint partitions\\
+Threshold/test leakage & Model, weights and threshold selected on validation; test used once. & Audit: \code{src/evaluate.py}\\
+Resampling leakage & Class-weighted loss only; no SMOTE or synthetic rows before the split. & Code review: \code{src/train.py}\\
+Temporal leakage & No timestamp exists; all engineered features are row-local. & Test: row-local features\\
+\bottomrule
+\end{tabularx}
+\caption{Explicit leakage audit. Each control is executable in the test suite.}
+\label{tab:leakage}
+\end{table}
+
+\subsection{Preprocessing pipeline}
+The fitted pipeline applies median imputation and standard scaling to nine numeric columns, and most-frequent imputation followed by one-hot encoding to 15 categorical columns. \code{handle\_unknown="ignore"} keeps the batch path robust to unseen levels; the API rejects unseen levels earlier with a 422. The final feature matrix has 50 transformed columns. The entire preprocessing graph is serialised with the model, so the batch CLI and the API cannot drift from training.
+
+Class imbalance is handled by \textbf{class-weighted loss} (\code{class\_weight="balanced"} for logistic regression and histogram gradient boosting; \code{"balanced\_subsample"} for random forest) rather than oversampling. This preserves the real customer population and avoids synthetic duplication. The decision threshold is then tuned separately on validation, so the classifier can prioritise recall while the operating point reflects the business cost ratio.
+
+% ===========================================================================
+% 3. MODEL ENGINEERING
+% ===========================================================================
+\section{Model Engineering and Evaluation}
+
+\subsection{Baselines}
+Two baselines establish ground truth utility. A prior-only dummy classifier always predicts the training prevalence (26.5\%), giving PR-AUC 0.265 and ROC-AUC 0.500. A transparent heuristic contacts every month-to-month customer with tenure \(\le 12\) months; it achieves F1 0.529, recall 54.8\%, precision 51.1\% and a cost of \$61,888 per 1,000 on validation. The heuristic is interpretable but misses long-tenure customers who churn after a price change or service issue.
+
+\subsection{Candidate models and selection}
+Three heterogeneous candidates were tuned on the training partition with stratified cross-validation and compared on validation PR-AUC: logistic regression (\(C=3.0\)), random forest (200 trees, \code{min\_samples\_leaf=8}, \code{max\_features="sqrt"}), and histogram gradient boosting (learning rate 0.08, 7 leaves, 40 minimum samples per leaf, L2 5.0, 400 iterations, early stopping). Table~\ref{tab:models} reports the validation comparison at the default 0.5 threshold.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Brier} & \textbf{F1@0.5} & \textbf{Cost/1k}\\
+\midrule
+Prior-only dummy & 0.265 & 0.500 & 0.195 & 0.000 & \$106,175\\
+Heuristic rule & --- & --- & --- & 0.529 & \$61,888\\
+Logistic regression & 0.683 & 0.861 & 0.162 & 0.635 & \$38,964\\
+Random forest & 0.675 & 0.856 & 0.147 & 0.648 & \$41,306\\
+Histogram gradient boosting & 0.680 & 0.856 & 0.159 & 0.630 & \$40,525\\
+\textbf{Soft-voting ensemble} & \textbf{0.686} & \textbf{0.862} & 0.156 & 0.645 & \textbf{\$38,680}\\
+\bottomrule
+\end{tabular}
+\caption{Validation comparison. PR-AUC is the selection metric; Brier is the calibration check. Cost is evaluated at 0.5 for the learned models and at the rule for the heuristic.}
+\label{tab:models}
+\end{table}
+
+The ensemble averages the three calibrated probability estimates. A small pre-registered sweep over weights found \(3{:}1{:}1\) (logistic : random forest : HGB) best on validation PR-AUC (0.6863), narrowly ahead of \(1{:}1{:}1\) (0.6851) and \(4{:}1{:}1\) (0.6862). The ensemble uses a \textbf{shared preprocessing layer} so features are transformed once per request, not three times; this reduced API latency substantially without changing the model family.
+
+\subsection{Calibration and threshold}
+Class weights deliberately distort the raw probability scale, so the selected ensemble is wrapped in a sigmoid calibrator fitted from five-fold cross-validated predictions. The calibrator is stored once with a base model fitted on the full training partition (scikit-learn \code{ensemble=False}), avoiding the five full ensembles that a naive calibration would serialise. Validation Brier improved from 0.156 to 0.129 while PR-AUC remained 0.686; the test Brier is 0.138.
+
+The decision threshold is the point on the validation cost curve that minimises \(400\cdot FN + 100\cdot FP\). It is \(0.200\), with a validation recall of 88.5\% and precision of 49.3\%. The threshold is persisted in \code{metadata.json}; serving and batch scoring both read it. Table~\ref{tab:operating} shows the test trade-off at the deployed point, at the conventional 0.5 point, and at a capacity-constrained top-20\% point.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Operating point} & \textbf{Threshold} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Alert rate} & \textbf{Cost/1k}\\
+\midrule
+Deployed (cost-optimal) & 0.200 & 0.488 & 0.856 & 0.621 & 46.6\% & \$39,177\\
+Conventional & 0.500 & 0.630 & 0.543 & 0.583 & 22.9\% & \$56,991\\
+Capacity: top 20\% & 0.543 & 0.635 & 0.479 & 0.546 & 20.0\% & \$62,669\\
+\bottomrule
+\end{tabular}
+\caption{Test operating points. The deployed threshold buys 31 percentage points of recall over 0.5 for a \$17.8k higher cost per 1,000; the cost curve in Figure~\ref{fig:threshold} justifies that choice under the stated cost ratio.}
+\label{tab:operating}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.63\textwidth]{pr_curves.png}
+\caption{Precision-recall curves on validation. The prior-only baseline sits at the 26.5\% prevalence; the ensemble lifts average precision to 0.686.}
+\label{fig:pr}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{threshold_tradeoff.png}
+\caption{Validation threshold analysis. Left: expected cost per 1,000 customers; the dashed line is the deployed 0.200. Right: precision, recall and F1; the dotted line is the F1-optimal 0.365.}
+\label{fig:threshold}
+\end{figure}
+
+\subsection{Test results and business value}
+On the untouched test partition, the deployed policy achieves PR-AUC 0.652, ROC-AUC 0.840, recall 85.6\%, precision 48.8\%, F1 0.621 and Brier 0.138. The confusion matrix is \(TP=320\), \(FP=336\), \(FN=54\), \(TN=699\). The top decile of predicted risk contains 72.3\% churners, a 2.73\(\times\) lift over the 26.5\% base rate. Table~\ref{tab:business} compares the deployed policy with no action, contact-all and the heuristic.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Policy} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{Cost/1k}\\
+\midrule
+No retention action & 0 & 0 & 374 & 0.000 & 0.000 & \$106,175\\
+Contact every customer & 374 & 1,035 & 0 & 0.265 & 1.000 & \$73,456\\
+Heuristic rule & 197 & 190 & 177 & 0.509 & 0.527 & \$63,733\\
+\textbf{Deployed ensemble} & \textbf{320} & \textbf{336} & \textbf{54} & \textbf{0.488} & \textbf{0.856} & \textbf{\$39,177}\\
+\bottomrule
+\end{tabular}
+\caption{Business comparison on the test partition. The deployed policy reduces expected cost by 63.1\% versus no action and 38.5\% versus the heuristic, under the stated \$400/\$100 assumptions.}
+\label{tab:business}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.43\textwidth}
+\centering
+\includegraphics[width=\textwidth]{confusion_matrix.png}
+\caption{Test confusion matrix at \(\tau=0.200\).}
+\label{fig:confusion}
+\end{minipage}\hfill
+\begin{minipage}{0.43\textwidth}
+\centering
+\includegraphics[width=\textwidth]{calibration.png}
+\caption{Calibration on test (Brier 0.138).}
+\label{fig:cal}
+\end{minipage}
+\end{figure}
+
+\subsection{Interpretation and error analysis}
+Permutation importance on validation is dominated by \textbf{tenure} (0.282 drop in average precision), followed by \textbf{Contract} (0.090), \textbf{InternetService} (0.081), \textbf{MonthlyCharges} (0.045) and \textbf{TotalCharges} (0.027). This matches the business intuition: short-tenure, month-to-month, fibre customers with high bills are the highest-risk segment. The 54 false negatives are concentrated among long-tenure customers whose risk is driven by price or service changes rather than contract type; the 336 false positives are mostly short-tenure customers who were retained. The cost matrix is a modelling assumption and is exposed in \code{metadata.json} for recalibration with finance and retention stakeholders.
+
+% ===========================================================================
+% 4. PRODUCTION ARCHITECTURE
+% ===========================================================================
+\section{Production System Architecture and Inference}
+
+\subsection{Architecture}
+Figure~\ref{fig:arch} separates three lanes: an offline training lane that exports immutable artifacts, an online/batch serving lane that loads them, and a monitoring lane that compares production batches with the frozen training reference. The same pipeline object is used in all serving paths.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  node distance=3mm and 4mm,
+  stage/.style={draw=navy!70, rounded corners=2pt, fill=blue!4, align=center,
+    minimum height=8mm, text width=1.85cm, inner sep=2pt},
+  store/.style={draw=amber!80!black, rounded corners=2pt, fill=amber!12, align=center,
+    minimum height=8mm, text width=1.85cm, inner sep=2pt},
+  monitor/.style={draw=coral!80!black, rounded corners=2pt, fill=coral!8, align=center,
+    minimum height=8mm, text width=1.85cm, inner sep=2pt},
+  arr/.style={-{Latex[length=1.5mm]}, draw=navy!70, thick},
+  lbl/.style={font=\scriptsize\bfseries, text=navy}
+]
+% Offline lane
+\node[lbl] at (-2.9, 1.55) {Offline};
+\node[stage] (raw) {Raw IBM CSV};
+\node[stage, right=of raw] (split) {Stratified\\split};
+\node[stage, right=of split] (fit) {Fit\\preprocessing};
+\node[stage, right=of fit] (train) {Tune\\candidates};
+\node[stage, right=of train] (cal) {Calibrate\\+ threshold};
+\node[store, right=of cal] (art) {model.joblib\\metadata};
+\draw[arr] (raw) -- (split);
+\draw[arr] (split) -- (fit);
+\draw[arr] (fit) -- (train);
+\draw[arr] (train) -- (cal);
+\draw[arr] (cal) -- (art);
+
+% Serving lane
+\node[lbl] at (-2.9, -0.6) {Serving};
+\node[stage, below=13mm of raw] (req) {API / batch\\request};
+\node[stage, right=of req] (val) {Schema\\validation};
+\node[stage, right=of val] (pre) {Shared\\preprocessor};
+\node[stage, right=of pre] (ens) {Ensemble\\3 models};
+\node[stage, right=of ens] (thr) {Threshold\\0.200};
+\node[stage, right=of thr] (resp) {Probability\\+ decision};
+\draw[arr] (req) -- (val);
+\draw[arr] (val) -- (pre);
+\draw[arr] (pre) -- (ens);
+\draw[arr] (ens) -- (thr);
+\draw[arr] (thr) -- (resp);
+\draw[arr, dashed] (art) -- (ens);
+
+% Monitoring lane
+\node[lbl] at (-2.9, -2.8) {Monitoring};
+\node[monitor, below=13mm of req] (logs) {Logs};
+\node[monitor, right=of logs] (ref) {Reference\\profile};
+\node[monitor, right=of ref] (drift) {PSI / KS\\chi-square};
+\node[monitor, right=of drift] (alert) {Stable /\\alert};
+\node[monitor, right=of alert] (retrain) {Retrain /\\shadow};
+\draw[arr] (logs) -- (ref);
+\draw[arr] (ref) -- (drift);
+\draw[arr] (drift) -- (alert);
+\draw[arr] (alert) -- (retrain);
+\draw[arr, dashed] (retrain.north) -- ++(0,0.55) -| (raw.south);
+
+% Group boxes
+\begin{scope}[on background layer]
+\node[draw=navy!25, rounded corners=3pt, fill=navy!2, fit=(raw)(art), inner sep=4mm] {};
+\node[draw=teal!35, rounded corners=3pt, fill=teal!3, fit=(req)(resp), inner sep=4mm] {};
+\node[draw=coral!35, rounded corners=3pt, fill=coral!3, fit=(logs)(retrain), inner sep=4mm] {};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{System architecture. Offline training exports immutable artifacts; online and batch serving share the same serialised preprocessing and model; monitoring closes the retraining loop.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Online inference contract}
+The FastAPI service loads the artifact once in its lifespan and exposes the endpoints in Table~\ref{tab:api}. Pydantic uses \code{extra="forbid"}, literal category levels and numeric bounds, so malformed or leaked fields fail before scoring. Validation errors return a structured body with \code{code="VALIDATION\_ERROR"} and per-field locations; model-unavailable errors return 503; unexpected errors return 500 without leaking stack traces.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Endpoint} & \textbf{Method} & \textbf{Purpose} & \textbf{Response}\\
+\midrule
+\code{/health} & GET & Readiness, model version and threshold & 200 / 503\\
+\code{/predict} & POST & Score one validated customer snapshot & 200 / 422 / 503\\
+\code{/predict/batch} & POST & Score 1--1,000 records vectorised & 200 / 422 / 503\\
+\code{/model/info} & GET & Model metadata and test metrics & 200 / 503\\
+\bottomrule
+\end{tabularx}
+\caption{API surface. Every request receives an \code{X-Request-ID} and an \code{X-Process-Time-Ms} header.}
+\label{tab:api}
+\end{table}
+
+A successful single response contains the calibrated probability, the binary decision at the deployed threshold, the risk band, the threshold, the model version and a \code{degraded} flag. The service logs a JSON line per request with method, path, status and latency, which is directly ingestible by a log-based monitoring stack.
+
+\subsection{Batch CLI and artifact decoupling}
+\code{serving/predict\_batch.py} reads CSV in configurable chunks, validates required columns, coerces numeric fields, quarantines out-of-range values and unknown categories as missing, and scores vectorised. It writes one row per input record with \code{record\_id}, probability, decision, risk band, threshold, model version and degradation flag. A JSON summary records row counts, throughput, class/risk counts and warning counts; exit codes distinguish success (0), runtime failure (1) and schema failure (2).
+
+The model is an immutable artifact: \code{artifacts/model.joblib} (2.54 MB, compressed joblib) plus \code{metadata.json} (threshold, metrics, feature list, versions, dataset hash) and \code{reference\_profile.json} (drift baseline). The service reads \code{MODEL\_ARTIFACT} and \code{MODEL\_METADATA} environment variables, which makes blue/green and rollback deployments straightforward. A Dockerfile is included; the local pinned \code{requirements.txt} is the primary reproduction path.
+
+\subsection{Fallback and reliability}
+If \code{predict\_proba} raises or returns non-finite values, \code{ModelService} logs the exception and returns the training prior (0.265) for every affected record with \code{degraded=true} and a reason. This is an explicit, observable degradation, not a silent success. If the artifact cannot be loaded, \code{/health} returns 503 and \code{/predict} returns \code{MODEL\_UNAVAILABLE}; the process still starts, which lets the orchestrator report a clear readiness failure instead of crash-looping.
+
+% ===========================================================================
+% 5. OPERATIONAL PROFILING
+% ===========================================================================
+\section{Operational Profiling and Robustness}
+
+\subsection{Benchmark methodology}
+The benchmark launches a real uvicorn process, waits for \code{/health}, sends 10 warm-up requests, then 200 sequential and 400 concurrent requests to \code{/predict} on a single uvicorn worker. The batch benchmark runs the production CLI on 5,000 rows sampled with replacement from the test set, in 512-row chunks. The host is a Windows 10 machine with an Intel64 Family 6 CPU and 4 logical cores; Python 3.14.6. Results are stored in \code{reports/benchmark\_api.json} and \code{reports/benchmark\_batch.json}.
+
+\subsection{Latency and throughput}
+Table~\ref{tab:latency} and Figure~\ref{fig:latency} report the empirical results. Sequential p50 is 61.7 ms, p95 is 116.7 ms and p99 is 128.3 ms; throughput is 15.0 requests/s. Under eight concurrent clients the single worker is CPU-bound: p50 rises to 761 ms and throughput falls to 10.4 requests/s. This is a capacity finding, not a correctness issue: the model is compute-heavy (200 trees plus HGB) and the host has four logical cores. Production would use 2--4 uvicorn workers or replicas behind a load balancer, and would consider ONNX export or model distillation for the random forest.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Sequential} & \textbf{8 concurrent clients}\\
+\midrule
+Requests & 200 & 400\\
+p50 latency & 61.7 ms & 761.2 ms\\
+p95 latency & 116.7 ms & 1,266.7 ms\\
+p99 latency & 128.3 ms & 1,556.8 ms\\
+Throughput & 15.0 req/s & 10.4 req/s\\
+\bottomrule
+\end{tabular}
+\caption{HTTP latency on a real uvicorn process. The concurrent run intentionally stress-tests a single worker; the queueing effect is discussed in the text.}
+\label{tab:latency}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{latency.png}
+\caption{Sequential latency percentiles and distribution (200 requests). The p95 is 116.7 ms.}
+\label{fig:latency}
+\end{figure}
+
+\subsection{Batch throughput}
+The batch CLI scores 5,000 rows in 1.99 s internally (\metric{2,515 rows/s}); end-to-end, including Python start-up and artifact loading, it takes 7.88 s (\metric{635 rows/s}). There are zero degraded rows. The gap between internal and end-to-end throughput is dominated by the ~5 s process start-up (imports plus 2.54 MB artifact load), which is expected for a short-lived CLI; a long-running batch worker amortises it.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Batch measurement} & \textbf{5,000 rows} & \textbf{Rate}\\
+\midrule
+CLI internal scoring & 1.99 s & 2,515 rows/s\\
+End-to-end (start-up + scoring) & 7.88 s & 635 rows/s\\
+Degraded rows & 0 & ---\\
+\bottomrule
+\end{tabular}
+\caption{Batch throughput with 512-row chunks.}
+\label{tab:batch}
+\end{table}
+
+\subsection{Optimisation ablation}
+The first working version stored five calibrated ensembles (one per CV fold), which produced a 25.6 MB artifact and only 274 rows/s on a 1,409-row batch. Four changes produced the final system: (i) \code{ensemble=False} calibration stores one base model fitted on all training data; (ii) the random forest was reduced from 500 to 200 trees (validation PR-AUC 0.6759 \(\rightarrow\) 0.6749, negligible); (iii) inference was forced to \code{n\_jobs=1} because joblib was spawning workers on every request; and (iv) the three ensemble members share one preprocessing layer. The final artifact is 2.54 MB and the batch throughput is 2,515 rows/s. This is the kind of empirical engineering trade-off the assignment is designed to surface.
+
+\subsection{Robustness and edge cases}
+Table~\ref{tab:robust} summarises the failure modes exercised by the test suite and manual probes. The API rejects malformed payloads before they reach the model; the batch path is deliberately more permissive, quarantining bad cells and counting them, so a single bad row does not fail a 5,000-row file.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}>{\raggedright\arraybackslash}Xp{0.23\textwidth}@{}}
+\toprule
+\textbf{Case} & \textbf{Behaviour} & \textbf{Evidence}\\
+\midrule
+Missing \code{TotalCharges} & Median-imputed; request succeeds. & Test: missing charges\\
+Unknown category (API) & Structured 422 with field location. & \code{test\_malformed\_payload}\\
+Unknown category (batch) & Quarantined as missing; counted in summary. & \code{batch\_summary.json}\\
+Out-of-range numeric & 422 in API; NaN + warning in batch. & \code{NUMERIC\_BOUNDS}\\
+Empty batch / empty file & 422 / exit code 2. & \code{test\_empty\_batch}\\
+Malformed JSON & 422 via FastAPI validation handler. & \code{test\_api.py}\\
+Model scoring failure & Prior fallback, \code{degraded=true}, 200. & \code{test\_fallback}\\
+Missing artifact & 503 \code{MODEL\_UNAVAILABLE}; health 503. & \code{health()} path\\
+Concurrent load & p95 1.27 s at 8 clients; documented capacity limit. & Benchmark\\
+\bottomrule
+\end{tabularx}
+\caption{Robustness matrix. The API is strict; the batch path is resilient by quarantining and reporting.}
+\label{tab:robust}
+\end{table}
+
+% ===========================================================================
+% 6. DRIFT MONITORING
+% ===========================================================================
+\section{Drift Monitoring and Reliability Blueprint}
+
+\subsection{Reference profile and metrics}
+\code{src/monitoring.py} freezes a reference profile from the training partition: decile bin edges and proportions, means, quantiles, missing rates and a 2,000-point sample for numeric features; level frequencies and proportions for categorical features. At monitoring time it computes the Population Stability Index (PSI), a two-sample Kolmogorov--Smirnov test for numeric features, a chi-square goodness-of-fit test for categorical features, and missing-rate deltas. PSI thresholds follow the conventional bands: \(<0.10\) stable, \(0.10\)--\(0.25\) investigate, \(\ge 0.25\) alert and retrain.
+
+\subsection{Empirical drift check}
+The held-out test batch is stable: maximum PSI is 0.011 (TotalCharges), and no feature crosses 0.10. A deliberately shifted batch (shorter tenure, 18\% higher monthly charges, 25\% of contracts moved to month-to-month, 3\% unseen internet category) produces an alert: tenure PSI 3.83, MonthlyCharges 1.33, InternetService 0.54, with KS \(D=0.38\) and \(p<0.001\) for tenure. Table~\ref{tab:drift} and Figure~\ref{fig:drift} show the comparison.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+\textbf{Feature} & \textbf{Stable PSI} & \textbf{Shifted PSI} & \textbf{Status} & \textbf{KS \(D\)}\\
+\midrule
+tenure & 0.007 & 3.833 & significant & 0.380\\
+MonthlyCharges & 0.008 & 1.331 & significant & 0.185\\
+InternetService & 0.000 & 0.543 & significant & n/a (categorical)\\
+Contract & 0.001 & 0.073 & stable & n/a (categorical)\\
+TotalCharges & 0.011 & 0.011 & stable & 0.033\\
+\bottomrule
+\end{tabular}
+\caption{Drift evidence: held-out test versus a simulated population shift. The monitor correctly separates stable from shifted features.}
+\label{tab:drift}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.58\textwidth]{drift_psi.png}
+\caption{PSI per feature for the simulated shift; dashed lines are the 0.10 and 0.25 thresholds.}
+\label{fig:drift}
+\end{figure}
+
+\subsection{Alert policy and retraining runbook}
+Table~\ref{tab:alerts} defines the operational thresholds. Feature drift, system health and concept drift are monitored separately because they fail in different ways: a stable model can serve shifted data, and a shifted model can serve stable data.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{0.28\textwidth}p{0.28\textwidth}X@{}}
+\toprule
+\textbf{Signal} & \textbf{Watch} & \textbf{Alert / action}\\
+\midrule
+Feature PSI (per feature) & 0.10--0.25 & \(\ge 0.25\) on any feature: investigate, retrain after label confirmation\\
+KS statistic / p-value & \(p<0.05\), \(D>0.05\) & \(p<0.01\), \(D>0.10\): feature-level alert\\
+Categorical chi-square & \(p<0.05\) & \(p<0.01\): investigate level mix\\
+API error rate & \(>0.5\%\) & \(>1\%\) for 5 min: page on-call; rollback if new version\\
+Fallback rate & \(>0.1\%\) & \(>0.5\%\): rollback; model-scoring incident\\
+p95 latency & \(>150\) ms & \(>250\) ms: scale workers / profile\\
+Concept drift (delayed labels) & PR-AUC drop \(>2\) pts & drop \(>5\) pts or Brier \(+0.05\): retrain / recalibrate\\
+Alert rate vs actual churn & \(\pm5\%\) & \(\pm10\%\): investigate decision policy\\
+\bottomrule
+\end{tabularx}
+\caption{Monitoring thresholds and actions. The PSI bands are the standard ones; the system and concept thresholds are operational starting points to be tuned with real traffic.}
+\label{tab:alerts}
+\end{table}
+
+\textbf{Retraining runbook.} (1) Confirm the drift alert and the delayed-label window. (2) Re-run \code{python -m src.train --force-data}; the split, seed and pipeline are deterministic. (3) Compare validation PR-AUC, Brier and cost against the incumbent; reject a candidate that degrades any of them by more than 2\%. (4) Score the fixed test partition as a release gate. (5) Deploy as a shadow or canary with the new artifact version; monitor error rate, fallback rate and p95. (6) Roll back by pointing \code{MODEL\_ARTIFACT} at the previous immutable file. The metadata records the git commit, dataset hash and library versions, so every model is reproducible.
+
+\subsection{Reliability and fallback}
+The system degrades gracefully in three layers: (i) payload validation rejects bad input with a clear 422 before inference; (ii) scoring failures return the prior probability with \code{degraded=true} and an error log, keeping the retention workflow alive; (iii) artifact-load failures expose a 503 readiness signal so the orchestrator can route traffic to a healthy replica. The batch path quarantines bad cells and reports counts rather than failing the whole file. These behaviours are covered by tests and are part of the operational contract.
+
+\begin{tcolorbox}[colback=light,colframe=teal,arc=2pt,boxrule=0.7pt]
+\centering
+{\small\textbf{Code repository}}\\[3pt]
+\href{\RepoURL}{\RepoDisplay}
+\end{tcolorbox}
+
+% ===========================================================================
+% 7. LIMITATIONS
+% ===========================================================================
+\section{Limitations and Future Work}
+\begin{itemize}
+\item \textbf{Cross-sectional data.} The IBM Telco sample has no timestamp, so the split is stratified rather than temporal. A production subscription dataset should use time-cutoff splits and past-window aggregates; the split logic is isolated for that change.
+\item \textbf{Synthetic drift.} The monitoring demonstration is a controlled shift, not a production incident. The PSI/KS implementation is real, but the alert policy should be calibrated on live traffic.
+\item \textbf{Cost assumptions.} The \$400/\$100 matrix drives the 0.200 threshold. It should be re-estimated with finance and retention teams; the code exposes a sensitivity table from 2:1 to 10:1.
+\item \textbf{Single-host benchmark.} Latency and throughput are measured on a 4-core Windows host with one uvicorn worker. Production capacity planning needs multiple replicas, load tests and a queue/back-pressure policy.
+\item \textbf{Fairness.} Gender, age and contract-group error rates are not yet a release gate. A fairness audit (equal opportunity and calibration by group) is the next governance step.
+\end{itemize}
+
+Future work: ONNX export or distillation of the random forest to cut p95; a feature store for consistent online/offline aggregates; automated retraining with a model registry and canary; Evidently/Prometheus/Grafana integration for the monitoring blueprint; and a temporal dataset to validate seasonality and look-ahead controls.
+
+% ===========================================================================
+% 8. REPRODUCTION
+% ===========================================================================
+\section{Reproduction and Conclusion}
+The repository is self-contained: pinned dependencies, committed raw data, a deterministic seed, serialised artifacts and the report source. The main commands are shown below; the README contains the full quickstart, curl examples and Docker instructions.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Task} & \textbf{Command}\\
+\midrule
+Install & \code{pip install -r requirements.txt}\\
+Split data & \code{python -m src.data\_pipeline}\\
+Train and export & \code{python -m src.train --force-data}\\
+Audit artifact & \code{python -m src.evaluate}\\
+Test & \code{python -m pytest -q}\\
+Serve & \code{uvicorn serving.app:app --host 127.0.0.1 --port 8000}\\
+Batch score & \code{python serving/predict\_batch.py --input ... --output ...}\\
+Benchmark & \code{python serving/benchmark.py --api-requests 200 --concurrency 8}\\
+Drift check & \code{python -m src.monitoring --input ... --demo}\\
+Rebuild report & \code{python scripts/personalize.py --name ... --id ... --repo ...}\\
+\bottomrule
+\end{tabularx}
+\caption{Reproduction commands. The test suite reports 31 passed.}
+\label{tab:repro}
+\end{table}
+
+The final artifact is \code{artifacts/model.joblib} (2.54 MB, SHA-256 \code{5a9970...258797}) with metadata and a frozen reference profile. The dataset SHA-256 is \code{16320c9c...e3055e91}. The audit in \code{src/evaluate.py} reproduces the reported test metrics within \(5\times10^{-4}\).
+
+\textbf{Conclusion.} This project demonstrates that a churn model becomes a production system only when the surrounding engineering is treated as first-class: leakage-free splits, a serialised preprocessing graph, calibrated probabilities, a cost-based operating point, a validated API, a resilient batch path, empirical latency/throughput evidence, and a concrete drift and retraining plan. The final system is accurate enough to be useful (PR-AUC 0.652, 2.73\(\times\) top-decile lift), cheap enough to operate (\$39,177 per 1,000 versus \$106,175 for no action), and honest about its limits (cross-sectional data, a simulated drift demo, and a single-host benchmark).
+
+% ===========================================================================
+% REFERENCES
+% ===========================================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.8em]
+\item IBM. \emph{Telco Customer Churn} sample dataset. \href{https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv}{IBM public CSV}.
+\item F. Pedregosa et al. Scikit-learn: Machine Learning in Python. \emph{JMLR}, 12:2825--2830, 2011.
+\item S. T. Siddiqi. \emph{Intelligent Credit Scoring: Building and Implementing Better Credit Risk Scorecards}. Wiley, 2006. (PSI thresholds.)
+\item FastAPI and Pydantic documentation. \url{https://fastapi.tiangolo.com/}, \url{https://docs.pydantic.dev/}.
+\end{enumerate}
+
+\end{document}
