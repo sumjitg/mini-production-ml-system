@@ -1,7 +1,7 @@
 {
-  "student_name": "[STUDENT FULL NAME]",
-  "student_id": "[STUDENT ID]",
-  "repo_url": "https://github.com/REPLACE-WITH-USERNAME/mini-production-ml-system",
+  "student_name": "Soumyajit Ghosh",
+  "student_id": "2025EM1200173",
+  "repo_url": "https://github.com/sumjitg/mini-production-ml-system",
   "course": "ML Model Engineering",
   "programme": "MSc / Post-Graduate / Executive ML Model Engineering",
   "assignment": "Graded Assignment 1",
